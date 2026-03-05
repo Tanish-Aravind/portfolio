@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tanish Aravind</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --bg2: #111;
+      --bg3: #1a1a1a;
+      --border: #222;
+      --text: #e0e0e0;
+      --muted: #555;
+      --white: #fff;
+      --mono: 'Space Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      padding: 4rem 2rem 6rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      opacity: 0;
+      animation: fadeIn 0.5s 0.1s forwards;
+    }
+
+    /* ── NAME ── */
+    .name {
+      font-family: var(--sans);
+      font-weight: 800;
+      font-size: clamp(3.2rem, 10vw, 5rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--white);
+    }
+
+    .role {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-top: 0.55rem;
+    }
+
+    hr { border: none; border-top: 1px solid var(--border); }
+
+    /* ── ICONS ── */
+    .icons { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
+
+    .icon-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.18s, border-color 0.18s;
+    }
+    .icon-link:hover { color: var(--white); border-color: #444; }
+    .icon-link svg { width: 15px; height: 15px; }
+
+    /* ── PROJECTS ── */
+    .section-title {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .projects { display: flex; flex-direction: column; gap: 0.6rem; }
+
+    .project-card {
+      border: 1px solid var(--border);
+      padding: 1rem 1.1rem;
+      transition: border-color 0.18s, background 0.18s;
+    }
+    .project-card:hover { border-color: #333; background: var(--bg2); }
+
+    .project-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .project-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--white);
+      line-height: 1.3;
+    }
+
+    .project-gh {
+      color: var(--muted);
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: color 0.18s;
+      margin-top: 1px;
+    }
+    .project-gh:hover { color: var(--white); }
+    .project-gh svg { width: 13px; height: 13px; display: block; }
+
+    .project-tech {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      margin-top: 0.3rem;
+      text-transform: uppercase;
+    }
+
+    .project-desc {
+      font-size: 0.78rem;
+      color: #888;
+      line-height: 1.55;
+      margin-top: 0.45rem;
+    }
+
+    /* ── CHATBOT ── */
+    #chat {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 320px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.7);
+      z-index: 100;
+    }
+
+    .chat-top {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .chat-dot {
+      width: 6px;
+      height: 6px;
+      background: #3a3;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+      flex-shrink: 0;
+    }
+
+    .chat-title {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .suggestions {
+      padding: 0.55rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .suggestion-btn {
+      font-family: var(--mono);
+      font-size: 0.56rem;
+      color: var(--muted);
+      background: none;
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.45rem;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .suggestion-btn:hover { color: var(--white); border-color: #444; }
+
+    #chat-messages {
+      height: 250px;
+      overflow-y: auto;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .msg {
+      max-width: 88%;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      line-height: 1.65;
+      padding: 0.5rem 0.75rem;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--white);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bg3);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .typing-indicator {
+      align-self: flex-start;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.9rem;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .typing-indicator span {
+      width: 5px; height: 5px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+    .chat-bottom { display: flex; border-top: 1px solid var(--border); }
+
+    #chat-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.7rem 0.9rem;
+      outline: none;
+    }
+    #chat-input::placeholder { color: var(--muted); }
+
+    #chat-send {
+      background: none;
+      border: none;
+      border-left: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 0.9rem;
+      transition: color 0.18s;
+    }
+    #chat-send:hover { color: var(--white); }
+    #chat-send:disabled { opacity: 0.3; cursor: not-allowed; }
+    #chat-send svg { width: 13px; height: 13px; display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-4px); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 2.5rem 1.2rem 28rem; }
+      #chat { width: calc(100vw - 2rem); right: 1rem; bottom: 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- NAME -->
+  <div>
+    <h1 class="name">Tanish<br>Aravind</h1>
+    <p class="role">CS &amp; Engineering · VIT Vellore</p>
+  </div>
+
+  <hr>
+
+  <!-- ICONS -->
+  <div class="icons">
+    <!-- GitHub -->
+    <a class="icon-link" href="https://github.com/Tanish-Aravind" target="_blank" title="GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58 0-.28-.01-1.04-.01-2.04-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02.01 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.21.7.82.58C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+    </a>
+    <!-- LinkedIn -->
+    <a class="icon-link" href="https://www.linkedin.com/in/tanish-aravind-25b100321" target="_blank" title="LinkedIn">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM3.56 20.45h3.57V9H3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+    </a>
+    <!-- Email -->
+    <a class="icon-link" href="mailto:tanish.aravind7@gmail.com" title="Email">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+    </a>
+    <!-- Resume -->
+    <a class="icon-link" href="Tanish_Aravind_Resume-2.pdf" target="_blank" title="Resume PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    </a>
+    <!-- Phone -->
+    <a class="icon-link" href="tel:+919916531042" title="+91 9916531042">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.35 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6.29 6.29l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    </a>
+  </div>
+
+  <hr>
+
+  <!-- PROJECTS -->
+  <div>
+    <p class="section-title">Projects</p>
+    <div class="projects">
+
+      <div class="project-card">
+        <div class="project-top">
+          <span class="project-name">AuraCare AI</span>
+          <a class="project-gh" href="https://github.com/Tanish-Aravind/AuraCare_AI" target="_blank" title="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58 0-.28-.01-1.04-.01-2.04-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02.01 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.21.7.82.58C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          </a>
+        </div>
+        <p class="project-tech">Python · Groq API · FAISS · LangChain · RAG</p>
+        <p class="project-desc">RAG pipeline for psychological disorder diagnosis. Semantic retrieval across 10+ disorder categories with 60% faster lookup.</p>
+      </div>
+
+      <div class="project-card">
+        <div class="project-top">
+          <span class="project-name">Bone Age Prediction</span>
+        </div>
+        <p class="project-tech">Python · TensorFlow · Scikit-learn · NumPy</p>
+        <p class="project-desc">Deep learning model on cervical X-ray images for automated bone age estimation in clinical and forensic workflows.</p>
+      </div>
+
+      <div class="project-card">
+        <div class="project-top">
+          <span class="project-name">Movie Recommender</span>
+          <a class="project-gh" href="https://github.com/Tanish-Aravind/Movie-Recommendation-System" target="_blank" title="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58 0-.28-.01-1.04-.01-2.04-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02.01 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.21.7.82.58C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          </a>
+        </div>
+        <p class="project-tech">Python · NLTK · Streamlit · TF-IDF · Cosine Similarity</p>
+        <p class="project-desc">Content-based NLP recommendation engine on 5,000+ movies. Deployed as a live Streamlit app.</p>
+      </div>
+
+      <div class="project-card">
+        <div class="project-top">
+          <span class="project-name">Food Recommender <span style="font-size:0.6rem;color:var(--muted);font-weight:400;">In Progress</span></span>
+          <a class="project-gh" href="https://github.com/Tanish-Aravind/Food-Project" target="_blank" title="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58 0-.28-.01-1.04-.01-2.04-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02.01 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.21.7.82.58C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          </a>
+        </div>
+        <p class="project-tech">Python · GenAI APIs · Flask · REST APIs</p>
+        <p class="project-desc">Mood + geolocation based food suggestions with Swiggy/Zomato discount prioritization.</p>
+      </div>
+
+      <div class="project-card">
+        <div class="project-top">
+          <span class="project-name">India Travel Guide</span>
+          <a class="project-gh" href="https://github.com/Tanish-Aravind/Trip-suggestion" target="_blank" title="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58 0-.28-.01-1.04-.01-2.04-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02.01 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.21.7.82.58C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          </a>
+        </div>
+        <p class="project-tech">HTML · CSS · JavaScript</p>
+        <p class="project-desc">Multi-page travel + restaurant website covering all 28 Indian states with dynamic layout and structured menu.</p>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ── CHATBOT ── -->
+<div id="chat">
+  <div class="chat-top">
+    <div class="chat-dot"></div>
+    <p class="chat-title">Ask anything about me</p>
+  </div>
+  <div class="suggestions">
+    <button class="suggestion-btn" onclick="ask('who are you')">About</button>
+    <button class="suggestion-btn" onclick="ask('skills')">Skills</button>
+    <button class="suggestion-btn" onclick="ask('projects')">Projects</button>
+    <button class="suggestion-btn" onclick="ask('education')">Education</button>
+    <button class="suggestion-btn" onclick="ask('contact')">Contact</button>
+    <button class="suggestion-btn" onclick="ask('certifications')">Certs</button>
+    <button class="suggestion-btn" onclick="ask('hackathon')">Hackathons</button>
+    <button class="suggestion-btn" onclick="ask('hobbies')">Hobbies</button>
+  </div>
+  <div id="chat-messages">
+    <div class="msg bot">Hi! I'm Tanish's assistant. Ask me anything about his skills, projects, background, or how to reach him.</div>
+  </div>
+  <div class="chat-bottom">
+    <input id="chat-input" type="text" placeholder="Ask anything about me..." autocomplete="off"/>
+    <button id="chat-send" title="Send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  const input  = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('chat-send');
+  const messages = document.getElementById('chat-messages');
+
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+  sendBtn.addEventListener('click', sendMessage);
+
+  function ask(q) { input.value = q; sendMessage(); }
+
+  // ── KNOWLEDGE BASE ──
+  const kb = [
+    // About / Identity
+    {
+      keys: ['who','about','yourself','introduce','tanish','you are','tell me about'],
+      answer: "I'm Tanish Aravind — a Computer Science & Engineering student at VIT Vellore (2024–2028), CGPA 8.6. I'm focused on building real-world AI systems using Machine Learning, Deep Learning, and Generative AI. I love working on RAG pipelines, NLP models, and intelligent applications that solve actual problems."
+    },
+    // Skills - general
+    {
+      keys: ['skill','tech stack','know','proficient','expertise','what can you do','technology','tools'],
+      answer: "Tanish's tech stack:\n\n→ Languages: Python, C, C++, Java, JavaScript, HTML, CSS\n→ AI/ML: TensorFlow, Scikit-learn, NLTK, LangChain, FAISS, Groq API\n→ Web: Flask, Streamlit, REST APIs\n→ Tools: Git, GitHub, VS Code\n→ Concepts: RAG Pipelines, NLP, Deep Learning, Generative AI, Vector Databases"
+    },
+    // Python
+    {
+      keys: ['python'],
+      answer: "Yes, Python is Tanish's primary language. He uses it across all his AI/ML projects — from building RAG pipelines with LangChain and FAISS, to training TensorFlow models, to deploying Streamlit apps."
+    },
+    // ML / AI general
+    {
+      keys: ['machine learning','ml','deep learning','artificial intelligence','neural','ai developer','genai','generative ai','llm','large language'],
+      answer: "AI/ML is Tanish's core focus. He works with:\n→ Deep Learning (TensorFlow, Scikit-learn)\n→ NLP (NLTK, TF-IDF, cosine similarity)\n→ Generative AI (RAG pipelines, LLM APIs)\n→ Vector Search (FAISS)\n→ LLM Integration (Groq API, LangChain)\n\nHis projects like AuraCare AI and the Movie Recommender demonstrate full end-to-end ML pipelines."
+    },
+    // RAG
+    {
+      keys: ['rag','retrieval','retrieval augmented','vector','faiss','langchain'],
+      answer: "Tanish has hands-on experience building RAG (Retrieval-Augmented Generation) pipelines. His AuraCare AI project ingests clinical documents into a FAISS vector store and uses Groq API for LLM inference — enabling semantic retrieval across 10+ psychological disorder categories with 60% faster lookup than manual searches. He's also researching a RAG system for Autism Spectrum Disorder support."
+    },
+    // AuraCare AI
+    {
+      keys: ['auracare','psychological','disorder','mental health','diagnosis','groq','clinical'],
+      answer: "AuraCare AI is Tanish's flagship project — a RAG pipeline for psychological disorder diagnosis support.\n\n→ Ingests clinical documents into a FAISS vector store\n→ Semantic retrieval across 10+ disorder categories\n→ Groq API for LLM inference\n→ 60% faster diagnosis lookup\n\nGitHub: github.com/Tanish-Aravind/AuraCare_AI"
+    },
+    // Bone Age
+    {
+      keys: ['bone','xray','x-ray','cervical','medical imaging','forensic','radiology'],
+      answer: "The Bone Age Prediction project is a deep learning classification model trained on cervical X-ray images.\n\n→ Automates bone age estimation across multiple age brackets\n→ Built with TensorFlow and Scikit-learn\n→ Applied data augmentation and preprocessing\n→ Useful in clinical and forensic workflows"
+    },
+    // Movie Recommender
+    {
+      keys: ['movie','recommendation','recommender','film','tfidf','tf-idf','cosine','streamlit','nlp project'],
+      answer: "The Movie Recommendation System is a content-based NLP engine built on 5,000+ movies.\n\n→ Uses Bag of Words, TF-IDF vectorization, and cosine similarity\n→ Deployed as a live Streamlit web app\n→ Full ML pipeline from raw data to user-facing product\n\nGitHub: github.com/Tanish-Aravind/Movie-Recommendation-System"
+    },
+    // Food Project
+    {
+      keys: ['food','restaurant','swiggy','zomato','mood','geolocation','eat','hunger'],
+      answer: "The GenAI-Powered Food Recommender is currently in progress.\n\n→ Suggests personalized food based on user mood and geolocation\n→ Prioritizes restaurants with the highest discounts on Swiggy and Zomato\n→ Built with Python, GenAI APIs, Flask, and REST APIs\n\nGitHub: github.com/Tanish-Aravind/Food-Project"
+    },
+    // Travel Guide
+    {
+      keys: ['travel','india','trip','states','tourism','website','html project','restaurant site'],
+      answer: "The India Travel Guide is a production-style multi-page website.\n\n→ Covers top attractions across all 28 Indian states\n→ Includes a restaurant site with full menu and pricing\n→ Built purely with HTML, CSS, and JavaScript\n→ Demonstrates strong front-end and UX skills\n\nGitHub: github.com/Tanish-Aravind/Trip-suggestion"
+    },
+    // All projects
+    {
+      keys: ['project','built','made','portfolio','work','show me','what have you','github'],
+      answer: "Tanish's projects:\n\n1. AuraCare AI — RAG pipeline for psychological disorder diagnosis\n2. Bone Age Prediction — Deep learning on cervical X-rays\n3. Movie Recommender — NLP engine on 5,000+ movies (live Streamlit app)\n4. Food Recommender — Mood + location based suggestions (in progress)\n5. India Travel Guide — Multi-page website covering all 28 states\n\nAll on GitHub: github.com/Tanish-Aravind"
+    },
+    // Education
+    {
+      keys: ['education','college','vit','vellore','cgpa','gpa','degree','btech','b.tech','university','study','student','grade'],
+      answer: "Tanish is pursuing a B.Tech in Computer Science & Engineering at Vellore Institute of Technology (VIT), Vellore.\n\n→ Batch: 2024–2028\n→ Current CGPA: 8.6 / 10.0\n→ Relevant coursework: DSA, Machine Learning, Artificial Intelligence, Generative AI"
+    },
+    // Research
+    {
+      keys: ['research','autism','asd','paper','publication','spectrum','disorder research'],
+      answer: "Tanish is currently researching a RAG-based system for Autism Spectrum Disorder (ASD) support.\n\n→ Architecting retrieval pipelines for context-aware responses\n→ Minimizing LLM hallucinations using specialized knowledge bases\n→ Using vector databases for accurate retrieval\n\nThis is ongoing primary research work."
+    },
+    // CodeChef / Leadership
+    {
+      keys: ['codechef','club','responsibility','leadership','gravitas','cookoff','core member','event','organise','manage'],
+      answer: "Tanish is a Senior Core Member of the CodeChef VIT Chapter (2024–present).\n\n→ Works across Marketing, Management, and Tech domains\n→ Led promotional campaigns reaching 500+ students\n→ Co-organised CookOff — flagship competitive programming hackathon at Gravitas (VIT's annual techfest)\n→ Managed end-to-end event logistics for 300+ participants"
+    },
+    // Certifications
+    {
+      keys: ['certif','course','coursera','stanford','andrew ng','tensorflow cert','geeksforgeeks','mooc','qualified'],
+      answer: "Tanish's certifications:\n\n→ Supervised Machine Learning: Regression & Classification — Stanford University via Coursera (Grade: A)\n→ Complete TensorFlow Course — GeeksForGeeks\n→ Generative AI & ChatGPT (Self-Paced) — GeeksForGeeks"
+    },
+    // Hackathons
+    {
+      keys: ['hackathon','midas','competition','inter-college','psychiatrist app','hack'],
+      answer: "Hackathon experience:\n\n→ MIDAS Hackathon — Applied CSE solutions to Civil Engineering challenges\n→ Currently building an AI-powered psychiatrist productivity app in an ongoing inter-college hackathon"
+    },
+    // Contact
+    {
+      keys: ['contact','email','phone','reach','hire','connect','linkedin','talk','message','number'],
+      answer: "How to reach Tanish:\n\n→ Email: tanish.aravind7@gmail.com\n→ Phone: +91 9916531042\n→ LinkedIn: linkedin.com/in/tanish-aravind-25b100321\n→ GitHub: github.com/Tanish-Aravind\n→ Location: Bengaluru, Karnataka, India"
+    },
+    // Hobbies
+    {
+      keys: ['hobby','hobbies','interest','free time','cricket','draw','sing','outside','fun','personal'],
+      answer: "Outside of tech, Tanish enjoys:\n→ Cricket\n→ Drawing\n→ Singing"
+    },
+    // Location
+    {
+      keys: ['location','where','city','bengaluru','bangalore','india','based'],
+      answer: "Tanish is based in Bengaluru, Karnataka, India. He's currently studying at VIT Vellore."
+    },
+    // Internship / experience
+    {
+      keys: ['intern','experience','job','work experience','fresher','hired','open to work'],
+      answer: "Tanish is a 1st year student (2024–2028) actively building his AI/ML portfolio. He's open to internships and opportunities in AI, ML, and software development. You can reach him at tanish.aravind7@gmail.com."
+    },
+    // Resume
+    {
+      keys: ['resume','cv','download','pdf'],
+      answer: "You can download Tanish's resume using the document icon in the links section above, or directly open the PDF file in this portfolio."
+    },
+    // NLP
+    {
+      keys: ['nlp','natural language','text','bag of words','sentiment','tokeniz'],
+      answer: "Tanish has hands-on NLP experience:\n→ Bag of Words, TF-IDF vectorization, cosine similarity (Movie Recommender)\n→ NLTK for text processing\n→ Semantic retrieval with FAISS (AuraCare AI)\n→ LangChain for LLM-powered pipelines"
+    },
+    // Flask / Web
+    {
+      keys: ['flask','web','backend','api','rest','streamlit','deploy','app'],
+      answer: "Tanish has built and deployed web applications using:\n→ Flask for backend APIs\n→ Streamlit for ML app deployment (Movie Recommender is live)\n→ REST APIs for data communication\n→ HTML/CSS/JS for front-end (India Travel Guide)"
+    },
+    // Strengths
+    {
+      keys: ['strength','best at','good at','strong','specialise','specialization','focus'],
+      answer: "Tanish's strongest areas are:\n→ Building RAG pipelines with FAISS and LangChain\n→ Training and deploying ML/DL models\n→ End-to-end project development — from data to deployment\n→ Generative AI integration using LLM APIs"
+    },
+    // Why hire
+    {
+      keys: ['why hire','why should','impressive','stand out','unique','different'],
+      answer: "Tanish stands out because:\n→ He builds production-level AI projects as a 1st year student\n→ His AuraCare AI project shows real-world RAG implementation\n→ He has a strong CGPA (8.6) alongside active project work\n→ He's a senior core member of CodeChef VIT, showing leadership\n→ He's constantly learning and shipping — not just studying"
+    }
+  ];
+
+  function getResponse(query) {
+    const q = query.toLowerCase();
+    let bestMatch = null;
+    let bestScore = 0;
+
+    for (const entry of kb) {
+      let score = 0;
+      for (const key of entry.keys) {
+        if (q.includes(key)) score += key.length;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestMatch = entry;
+      }
+    }
+
+    if (bestMatch && bestScore > 0) return bestMatch.answer;
+
+    return "I'm not sure about that specific detail. You can reach Tanish directly at tanish.aravind7@gmail.com or check his GitHub at github.com/Tanish-Aravind for more info.";
+  }
+
+  function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+
+    appendMsg(text, 'user');
+    input.value = '';
+    sendBtn.disabled = true;
+
+    const typingEl = document.createElement('div');
+    typingEl.className = 'typing-indicator';
+    typingEl.innerHTML = '<span></span><span></span><span></span>';
+    messages.appendChild(typingEl);
+    messages.scrollTop = messages.scrollHeight;
+
+    const delay = 800 + Math.random() * 600;
+    setTimeout(() => {
+      typingEl.remove();
+      appendMsg(getResponse(text), 'bot');
+      sendBtn.disabled = false;
+      input.focus();
+    }, delay);
+  }
+
+  function appendMsg(text, cls) {
+    const el = document.createElement('div');
+    el.className = 'msg ' + cls;
+    el.textContent = text;
+    messages.appendChild(el);
+    messages.scrollTop = messages.scrollHeight;
+    return el;
+  }
+</script>
+</body>
+</html>
